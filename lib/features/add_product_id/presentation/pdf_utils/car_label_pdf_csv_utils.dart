@@ -1163,11 +1163,11 @@ class CarLabelPdfCsvUtils {
       Assets.images.flagOfTheUnitedKingdom.path,
     )).buffer.asUint8List();
 
-    final svgImage = await rootBundle.loadString(
+    /*   final svgImage = await rootBundle.loadString(
       Assets.productImages.carLabelV1V2,
-    );
+    ); */
 
-    final monoRegular = Font.ttf(
+    /*   final monoRegular = Font.ttf(
       await rootBundle.load('assets/fonts/JetBrainsMono-Regular.ttf'),
     );
     final monoBold = Font.ttf(
@@ -1179,14 +1179,15 @@ class CarLabelPdfCsvUtils {
       customFontLookup: (family, style, weight) => family.contains('JetBrains')
           ? (weight == 'bold' ? monoBold : monoRegular)
           : null,
-    );
-
-    /* 
-    final childSvgImage = MemoryImage(
-      (await rootBundle.load(
-        Assets.productImages.carLabelV1V2,
-      )).buffer.asUint8List(),
     ); */
+
+    print('Version: $version');
+
+    final childSvgImage = (await rootBundle.load(
+      version == 'v2'
+          ? Assets.productImages.carlabelFahrerDeV2.path
+          : Assets.productImages.carlabelKfzHalterDeV1.path,
+    )).buffer.asUint8List();
 
     final font = await PdfGoogleFonts.jetBrainsMonoBold();
     final idFont = await PdfGoogleFonts.jetBrainsMonoBold();
@@ -1203,7 +1204,7 @@ class CarLabelPdfCsvUtils {
       producktLenght: genProducts.length.toString(),
       groupNr: group?.groupNr.toString(),
       launchIcon: MemoryImage(launchIconBytes),
-      childSvgImage: childSvgImage,
+      childSvgImage: MemoryImage(childSvgImage),
       child: switch (version) {
         'v1' => _carLabelV1(
           carLabelPdfLocale: localeModel.pdfLocaleModel.carLabel,
@@ -1254,7 +1255,7 @@ class CarLabelPdfCsvUtils {
 
   //! ******************* gen csv *******************
   /// Generate CSV with index, activationCode, id, qrcode, title and secondaryTitle for all products
-  static Future<File> genCsv() async {
+  static Future<File> genCsvKfzHalterV1() async {
     // final locale = ProductsPdfBtmSheetRoutes.locale;
     final groupNr = ProductsPdfBtmSheetRoutes.group?.groupNr != null
         ? (ProductsPdfBtmSheetRoutes.group?.groupNr).toString()
@@ -1299,6 +1300,42 @@ class CarLabelPdfCsvUtils {
     final finalFile = await PdfUtilsHelper.moveToDownloads(
       tempFile,
       'car_labels_csv',
+      subfolder: 'lookApp/${groupNr ?? 'unknown'}',
+      extension: 'csv',
+    );
+
+    return finalFile;
+  }
+
+  /// Generate CSV with index, activationCode, id, qrcode, title and secondaryTitle for all products
+  static Future<File> genCsvFaherV1() async {
+    final groupNr = ProductsPdfBtmSheetRoutes.group?.groupNr != null
+        ? (ProductsPdfBtmSheetRoutes.group?.groupNr).toString()
+        : null;
+    final genProducts = ProductsPdfBtmSheetRoutes.genProducts;
+
+    // TODO: should be in model
+    final rows = [
+      ['index', 'ac_activation_code', 'id', 'qr_code'],
+      for (final product in genProducts)
+        [
+          product.index,
+          '${product.pin}',
+          'ID: ${product.id}',
+          '${K.lookAppMsgBaseUrl}${product.id}',
+        ],
+    ];
+    final csvData =
+        '${const ListToCsvConverter(fieldDelimiter: ';', eol: '\n').convert(rows)}\n';
+
+    final tempDir = await getTemporaryDirectory();
+    final tempPath =
+        '${tempDir.path}/car_labels_${DateTime.now().millisecondsSinceEpoch}.csv';
+    final tempFile = await File(tempPath).writeAsString(csvData);
+
+    final finalFile = await PdfUtilsHelper.moveToDownloads(
+      tempFile,
+      'car_labels_fahrer_csv',
       subfolder: 'lookApp/${groupNr ?? 'unknown'}',
       extension: 'csv',
     );

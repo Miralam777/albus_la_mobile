@@ -78,15 +78,17 @@ class $AssetsImagesGen {
 class $AssetsProductImagesGen {
   const $AssetsProductImagesGen();
 
-  /// File path: assets/product_images/car_label_v1.png
-  AssetGenImage get carLabelV1 =>
-      const AssetGenImage('assets/product_images/car_label_v1.png');
+  /// File path: assets/product_images/carlabel_fahrer_de_v2.png
+  AssetGenImage get carlabelFahrerDeV2 =>
+      const AssetGenImage('assets/product_images/carlabel_fahrer_de_v2.png');
 
-  /// File path: assets/product_images/car_label_v1_v2.svg
-  String get carLabelV1V2 => 'assets/product_images/car_label_v1_v2.svg';
+  /// File path: assets/product_images/carlabel_kfz_halter_de_v1.png
+  AssetGenImage get carlabelKfzHalterDeV1 => const AssetGenImage(
+    'assets/product_images/carlabel_kfz_halter_de_v1.png',
+  );
 
   /// List of all assets
-  List<dynamic> get values => [carLabelV1, carLabelV1V2];
+  List<AssetGenImage> get values => [carlabelFahrerDeV2, carlabelKfzHalterDeV1];
 }
 
 class $AssetsSoundsGen {

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:albus_la_mobile/constants/app_locales/models/pdf/card_pdf_locale_model.dart';
 import 'package:albus_la_mobile/constants/app_locales/models/pdf/keychain_pdf_locale_model.dart';
@@ -75,12 +76,6 @@ class PdfUtilsHelper {
       )).buffer.asUint8List(),
     );
 
-    /*    final childSvgImage = MemoryImage(
-      (await rootBundle.load(
-        Assets.productImages.carLabelV1V2,
-      )).buffer.asUint8List(),
-    ); */
-
     /*    final backgroundImage = MemoryImage(
       (await rootBundle.load(
         Assets.images.cardBgImage.path,
@@ -93,9 +88,9 @@ class PdfUtilsHelper {
       )).buffer.asUint8List(),
     );
 
-    final svgImage = await rootBundle.loadString(
+    /* final svgImage = await rootBundle.loadString(
       Assets.productImages.carLabelV1V2,
-    );
+    ); */
 
     /*  final monoRegular = Font.ttf(
       await rootBundle.load('assets/fonts/JetBrainsMono-Regular.ttf'),
@@ -104,7 +99,7 @@ class PdfUtilsHelper {
       await rootBundle.load('assets/fonts/JetBrainsMono-Bold.ttf'),
     ); */
 
-    final monoRegular = await PdfGoogleFonts.jetBrainsMonoRegular();
+    /*   final monoRegular = await PdfGoogleFonts.jetBrainsMonoRegular();
     final monoBold = await PdfGoogleFonts.jetBrainsMonoBold();
 
     final childSvgImage = SvgImage(
@@ -112,6 +107,12 @@ class PdfUtilsHelper {
       customFontLookup: (family, style, weight) => family.contains('JetBrains')
           ? (weight == 'bold' ? monoBold : monoRegular)
           : null,
+    ); */
+
+    final childSvgImage = MemoryImage(
+      (await rootBundle.load(
+        Assets.productImages.carlabelKfzHalterDeV1.path,
+      )).buffer.asUint8List(),
     );
 
     const format = PdfPageFormat.cm;
@@ -1135,11 +1136,11 @@ class PdfUtilsHelper {
     required String producktLenght,
     String? groupNr,
     required MemoryImage launchIcon,
-    Widget? childSvgImage,
+    MemoryImage? childSvgImage,
     required Widget child,
   }) async {
     print('======> childSvgImage');
-    print(childSvgImage);
+    // print(childSvgImage);
     final nr = groupNr ?? (ProductsPdfBtmSheetRoutes.group?.groupNr ?? '-');
 
     pdf.addPage(
@@ -1188,11 +1189,48 @@ class PdfUtilsHelper {
                   ],
                 ),
                 SizedBox(height: 50.0),
+                // if (childSvgImage != null) childSvgImage SvgImage(svg: Assets.productImages.carLabelV1V2, height: 250) else child,
                 if (childSvgImage != null)
-                  childSvgImage
-                // SvgImage(svg: Assets.productImages.carLabelV1V2, height: 250)
-                else
-                  child,
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      // child,
+                      Container(
+                        padding: EdgeInsets.all(1),
+                        decoration: BoxDecoration(
+                          // borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: PdfColors.grey600,
+                            width: 2,
+                          ),
+                        ),
+                        child: Image(
+                          childSvgImage,
+                          height: 9.5 * PdfPageFormat.cm,
+                        ),
+                      ),
+
+                      Opacity(
+                        opacity: 0.8,
+                        child: Transform.rotate(
+                          angle: math.pi / 4,
+                          child: Text(
+                            'EXAMPLE',
+                            style: TextStyle(
+                              fontSize: 40,
+                              color: PdfColors.red,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      /* SvgImage(
+                        svg: Assets.productImages.carLabelV1V2,
+                        height: 250,
+                      ) */
+                    ],
+                  ),
                 SizedBox(height: 50.0),
                 // TODO: text
                 Text(
