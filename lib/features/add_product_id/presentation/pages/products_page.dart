@@ -569,7 +569,7 @@ if (widget.group.deletable == true)
                                     ),
                                   ), */
                               // const SizedBox(height: 4),
-                              Text(
+                              SelectableText(
                                 'ID: ${product.id ?? 'N/A'} • PIN: ${product.pin ?? 'N/A'}',
                                 maxLines: 2,
                                 style: Theme.of(context).textTheme.titleSmall,
